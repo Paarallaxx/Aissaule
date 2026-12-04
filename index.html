@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050307">
+<title>Для Айсауле ❤️</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--pink:#ff4fa3;--hot:#ff168d;--green:#6eff9a}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050307;color:#fff;font-family:Georgia,"Times New Roman",serif}
+  body{background:radial-gradient(ellipse at 50% 48%,#180713 0%,#08050b 48%,#020204 100%)}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.55) 100%)}
+  .intro{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);width:min(90%,620px);text-align:center;color:#ffd5e9;letter-spacing:.08em;font-size:clamp(12px,2.5vw,16px);opacity:0;animation:fade 2s 2s forwards;text-shadow:0 0 18px #ff168d}
+  .invite{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 1.2s ease;background:radial-gradient(ellipse at center,rgba(34,7,25,.92),rgba(3,2,6,.97) 70%)}
+  .invite.show{opacity:1;pointer-events:auto}
+  .panel{width:min(92vw,560px);text-align:center;padding:clamp(26px,6vw,48px) clamp(20px,6vw,52px);border:1px solid rgba(255,116,180,.28);border-radius:28px;background:rgba(20,7,18,.66);box-shadow:0 0 70px rgba(255,30,137,.13),inset 0 0 35px rgba(255,50,150,.04);backdrop-filter:blur(10px)}
+  .tiny{color:#ff9dc9;letter-spacing:.25em;text-transform:uppercase;font:11px Arial,sans-serif;margin-bottom:20px}
+  h1{font-size:clamp(31px,7vw,52px);line-height:1.08;font-weight:normal;margin:0 0 22px;color:#ffe5f1;text-shadow:0 0 22px rgba(255,69,155,.45)}
+  .question{font-size:clamp(18px,4.5vw,23px);line-height:1.55;color:#f8cfe1;margin:0 auto 30px;max-width:430px}
+  .heart{font-size:34px;display:block;margin:0 0 17px;filter:drop-shadow(0 0 14px #ff248f);animation:pulse 1.8s infinite}
+  button{border:0;border-radius:999px;padding:16px 42px;background:linear-gradient(135deg,#ff83b8,#ff278d 60%,#e90072);color:white;font:600 17px Arial,sans-serif;letter-spacing:.04em;box-shadow:0 8px 30px rgba(255,27,133,.35),0 0 22px rgba(255,65,158,.25);cursor:pointer;transition:transform .2s,box-shadow .2s}
+  button:active{transform:scale(.96)}
+  button:hover{transform:translateY(-2px);box-shadow:0 12px 38px rgba(255,27,133,.5)}
+  .after{display:none}
+  .after h1{font-size:clamp(34px,8vw,58px)}
+  .after p{font-size:clamp(18px,4vw,22px);line-height:1.6;color:#f8cfe1}
+  .sparkle{position:absolute;color:#ff9bc9;pointer-events:none;animation:float 5s ease-in-out infinite;opacity:.7}
+  @keyframes fade{to{opacity:.85}}
+  @keyframes pulse{50%{transform:scale(1.12)}}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(0);opacity:.25}50%{transform:translateY(-24px) rotate(18deg);opacity:.9}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="flower"></canvas><div class="vignette"></div>
+<div class="intro" id="intro">Небольшой цветок — для особенного человека</div>
+<section class="invite" id="invite">
+  <div class="panel" id="questionPanel">
+    <span class="heart">♡</span>
+    <div class="tiny">маленькое приглашение</div>
+    <h1>Айсауле, один маленький вопрос…</h1>
+    <p class="question">Согласна ли пользователь Айсауле сходить со мной на свидание?</p>
+    <button id="yes">Да ❤️</button>
+  </div>
+  <div class="panel after" id="after">
+    <span class="heart">♥</span>
+    <div class="tiny">кажется, это начало чего-то прекрасного</div>
+    <h1>Ура! ❤️</h1>
+    <p>Тогда это официально наше маленькое свидание.<br>Обещаю сделать этот день особенным.</p>
+    <div style="color:#ff9dc9;font-size:14px;margin-top:24px;letter-spacing:.08em">С нетерпением жду ✨</div>
+  </div>
+</section>
+<script>
+(() => {
+ const canvas=document.getElementById('flower'),ctx=canvas.getContext('2d');
+ const invite=document.getElementById('invite'),intro=document.getElementById('intro');
+ let w,h,dpr,particles=[],start=performance.now(),bloom=0,showing=false;
+ const words=['love','for you','Айсауле','♡','любовь','you','my dear','♥'];
+ function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);makeParticles()}
+ function shape(t){
+   // Rose-like bloom: layered heart-shaped petals, plus stem and leaves.
+   const cx=w/2,cy=h*.43,scale=Math.min(w*.34,h*.31);
+   const points=[];
+   for(let layer=0;layer<5;layer++){
+     const n=1900,rot=layer*.42,sz=scale*(.48+layer*.13);
+     for(let i=0;i<n;i++){
+       const a=Math.random()*Math.PI*2;
+       const r=Math.sqrt(Math.random());
+       const x=16*Math.pow(Math.sin(a),3);
+       const y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
+       // Shape petals into a soft, layered flower.
+       const px=cx+(x/18)*sz*r*Math.cos(rot)-(y/18)*sz*r*Math.sin(rot);
+       const py=cy+(x/18)*sz*r*Math.sin(rot)+(y/18)*sz*r*Math.cos(rot);
+       points.push({x:px,y:py,green:false,phase:Math.random()*6.28,size:.55+Math.random()*1.15,word:words[Math.floor(Math.random()*words.length)]});
+     }
+   }
+   // Stem
+   for(let i=0;i<1150;i++){let t=Math.random();points.push({x:cx+Math.sin(t*2.8)*scale*.055+(Math.random()-.5)*scale*.035,y:cy+scale*.25+t*scale*1.05,green:true,phase:Math.random()*6.28,size:.6+Math.random(),word:['grow','♡','for you','love'][i%4]})}
+   // Leaves
+   for(let side of [-1,1]) for(let i=0;i<480;i++){let t=Math.random(),u=(Math.random()-.5);points.push({x:cx+side*(scale*(.08+t*.52))+u*scale*.14,y:cy+scale*(.55+t*.36)+u*scale*.18,green:true,phase:Math.random()*6.28,size:.6+Math.random(),word:'♥'})}
+   return points;
+ }
+ function makeParticles(){particles=shape()}
+ function draw(now){
+   ctx.clearRect(0,0,w,h);
+   const elapsed=(now-start)/1000, progress=Math.min(1,elapsed/4.5);
+   bloom=1-Math.pow(1-progress,3);
+   const cx=w/2,cy=h*.43;
+   // A few drifting glowing specks
+   for(let i=0;i<particles.length;i++){
+     const p=particles[i],twinkle=.55+.45*Math.sin(now*.0018+p.phase);
+     const x=cx+(p.x-cx)*bloom+Math.sin(now*.00055+p.phase)*2.2;
+     const y=cy+(p.y-cy)*bloom+Math.cos(now*.0007+p.phase)*1.7;
+     ctx.font=`${Math.max(5,p.size*6)}px Georgia`;
+     ctx.fillStyle=p.green?`rgba(105,255,151,${.38+.55*twinkle})`:`rgba(255,${65+Math.floor(75*twinkle)},${145+Math.floor(70*twinkle)},${.42+.55*twinkle})`;
+     ctx.shadowBlur=7;ctx.shadowColor=p.green?'#54ff9a':'#ff168d';
+     ctx.fillText(p.word,x,y);
+   }
+   ctx.shadowBlur=0;
+   // ambient floating particles
+   for(let i=0;i<38;i++){
+     const x=(i*137.5+Math.sin(now*.0003+i)*25)%w;
+     const y=(i*83.7+now*.012*(i%3+1))%h;
+     ctx.fillStyle=`rgba(255,110,180,${.12+.22*(.5+.5*Math.sin(now*.002+i))})`;
+     ctx.beginPath();ctx.arc(x,y,1.1,0,Math.PI*2);ctx.fill();
+   }
+   if(elapsed>6.5&&!showing){showing=true;intro.style.opacity='0';setTimeout(()=>invite.classList.add('show'),500)}
+   requestAnimationFrame(draw);
+ }
+ resize();addEventListener('resize',resize);requestAnimationFrame(draw);
+ document.getElementById('yes').addEventListener('click',()=>{
+   document.getElementById('questionPanel').style.display='none';
+   document.getElementById('after').style.display='block';
+   for(let i=0;i<70;i++){const s=document.createElement('span');s.className='sparkle';s.textContent=['✦','♡','♥','✧'][i%4];s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*4+'s';s.style.fontSize=(10+Math.random()*22)+'px';invite.appendChild(s)}
+ });
+})();
+</script>
+</body>
+</html>
